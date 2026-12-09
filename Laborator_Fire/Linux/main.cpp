@@ -39,9 +39,6 @@ void* use_resource(void* arg) {
          << ") solicita accesul. Bilet: "
          << my_ticket << endl;
 
-    // Asteapta pana cand ii vine randul
-    // si resursa este libera sau utilizata
-    // de fire de aceeasi culoare.
     while (my_ticket != serving_ticket ||
            (active_count > 0 && active_color != color)) {
         pthread_cond_wait(&condition, &mutex);
@@ -65,7 +62,6 @@ void* use_resource(void* arg) {
 
     pthread_mutex_unlock(&mutex);
 
-    // Simulam utilizarea finita a resursei
     sleep(2);
 
     pthread_mutex_lock(&mutex);
@@ -76,8 +72,6 @@ void* use_resource(void* arg) {
          << ") A IESIT din resursa. "
          << "Fire active: " << active_count << endl;
 
-    // Daca resursa a devenit libera,
-    // pot intra fire de orice culoare.
     if (active_count == 0) {
         active_color = ' ';
         pthread_cond_broadcast(&condition);
@@ -111,16 +105,14 @@ int main() {
     cout << "=== Problema firelor albe si negre ==="
          << endl << endl;
 
-    // Cream firele
+    // Creez firele
     for (int i = 0; i < N; i++) {
         pthread_create(&threads[i], nullptr,
                        use_resource, &data[i]);
 
-        // Introducem un interval mic intre solicitari
         usleep(100000);
     }
 
-    // Asteptam terminarea tuturor firelor
     for (int i = 0; i < N; i++) {
         pthread_join(threads[i], nullptr);
     }
