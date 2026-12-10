@@ -37,9 +37,7 @@ DWORD WINAPI use_resource(LPVOID arg) {
          << ") solicita accesul. Bilet: "
          << my_ticket << endl;
 
-    // Asteapta pana cand ii vine randul
-    // si resursa este libera sau utilizata
-    // de fire de aceeasi culoare.
+    
     while (my_ticket != serving_ticket ||
            (active_count > 0 && active_color != color)) {
 
@@ -63,7 +61,7 @@ DWORD WINAPI use_resource(LPVOID arg) {
 
     LeaveCriticalSection(&cs);
 
-    // Simulam utilizarea finita a resursei
+    
     Sleep(2000);
 
     EnterCriticalSection(&cs);
@@ -74,8 +72,7 @@ DWORD WINAPI use_resource(LPVOID arg) {
          << ") A IESIT din resursa. "
          << "Fire active: " << active_count << endl;
 
-    // Daca resursa a devenit libera,
-    // pot intra fire de orice culoare.
+    
     if (active_count == 0) {
         active_color = ' ';
         WakeAllConditionVariable(&condition);
@@ -112,7 +109,7 @@ int main() {
     cout << "=== Problema firelor albe si negre ==="
          << endl << endl;
 
-    // Cream firele
+    // Creez firele
     for (int i = 0; i < N; i++) {
         threads[i] = CreateThread(
             nullptr,
@@ -129,11 +126,11 @@ int main() {
             return 1;
         }
 
-        // Introducem un interval mic intre solicitari
+        
         Sleep(100);
     }
 
-    // Asteptam terminarea tuturor firelor
+    
     WaitForMultipleObjects(N, threads, TRUE, INFINITE);
 
     for (int i = 0; i < N; i++) {
